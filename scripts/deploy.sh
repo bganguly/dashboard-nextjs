@@ -5,6 +5,15 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 INFRA_DIR="$ROOT_DIR/infra"
 cd "$ROOT_DIR"
 
+# ── Deployment note ───────────────────────────────────────────────────────────
+# This Next.js frontend uses the Cloud Run backend path (BACKEND_RUNTIME=cr).
+# SPRING_API_URL must point to the Cloud Run service: dash-full-backend (us-central1).
+# It is independent of the React frontend (dashboard-frontend) which uses the GKE
+# backend path (dash-full-cluster) and is served at a custom domain.
+# Both frontends share the same Neon Postgres DB via the same backend codebase
+# (springboot-dashboard-backend); only the runtime target differs.
+# ─────────────────────────────────────────────────────────────────────────────
+
 _STEP="startup"
 _on_exit() { local c=$?; [[ $c -ne 0 ]] && printf '\n[deploy.sh] ABORTED (exit %d) at step: %s\n' "$c" "$_STEP" >&2; }
 trap _on_exit EXIT
