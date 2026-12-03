@@ -153,6 +153,8 @@ local machine
 
 Deploy backend first (`springboot-dashboard-backend`) before deploying this service — `deploy.sh` reads the backend's Pulumi output for `SPRING_API_URL`.
 
+The backend must be deployed with `BACKEND_RUNTIME=cr` (Cloud Run). `USE_NEON=true` in `.env.gcp.full` auto-sets this; set it explicitly to override. The GKE backend path (`BACKEND_RUNTIME=gke`) is used by the sibling React frontend (`dashboard-frontend`) and is unrelated to this service. Options [2] and [3] above both deploy to Cloud Run (lite = min 0 instances / scale-to-zero; full = min 1 instance / always warm).
+
 ### Cost
 
 | Resource | Cost |
