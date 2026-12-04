@@ -177,54 +177,6 @@ export default function Dashboard({ initialAggregates, initialApiTotal }: Dashbo
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
             <p className="text-sm text-gray-500">Aggregates, search, and order history.</p>
-            <div className="flex items-center gap-2 mt-1">
-              {backendRuntime && (
-                <span
-                  className="inline-block text-[11px] px-2 py-0.5 rounded-full font-medium"
-                  style={
-                    backendRuntime === 'gke'
-                      ? {
-                          background: 'rgba(16,185,129,0.10)',
-                          border: '1px solid rgba(16,185,129,0.25)',
-                          color: '#34d399',
-                        }
-                      : {
-                          background: 'rgba(251,146,60,0.10)',
-                          border: '1px solid rgba(251,146,60,0.25)',
-                          color: '#fb923c',
-                        }
-                  }
-                >
-                  backend · {backendRuntime}
-                </span>
-              )}
-              {searchMode !== null && (
-                <span
-                  className="inline-block text-[11px] px-2 py-0.5 rounded-full font-medium"
-                  style={
-                    searchMode === 'typesense'
-                      ? {
-                          background: 'rgba(99,102,241,0.10)',
-                          border: '1px solid rgba(99,102,241,0.25)',
-                          color: '#818cf8',
-                        }
-                      : searchMode === 'postgres-fts'
-                        ? {
-                            background: 'rgba(16,185,129,0.10)',
-                            border: '1px solid rgba(16,185,129,0.25)',
-                            color: '#34d399',
-                          }
-                        : {
-                            background: 'rgba(113,113,122,0.10)',
-                            border: '1px solid rgba(113,113,122,0.25)',
-                            color: '#a1a1aa',
-                          }
-                  }
-                >
-                  search · {searchMode}
-                </span>
-              )}
-            </div>
           </div>
           <div className="flex flex-1 justify-center px-4">
             {wakeStatus && (
