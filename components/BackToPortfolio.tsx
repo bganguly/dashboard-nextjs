@@ -33,7 +33,7 @@ export default function BackToPortfolio() {
           height: '3.5rem',
           display: 'flex',
           alignItems: 'center',
-          justifyContent: 'space-between',
+          position: 'relative',
         }}
       >
         <a
@@ -63,7 +63,20 @@ export default function BackToPortfolio() {
           </svg>
           Portfolio
         </a>
-        <span style={{ fontSize: '0.75rem', color: '#52525b' }}>Next.js Dashboard</span>
+        <span
+          style={{
+            position: 'absolute',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            fontWeight: 600,
+            fontSize: '0.9375rem',
+            color: '#e2e4ef',
+            whiteSpace: 'nowrap',
+            pointerEvents: 'none',
+          }}
+        >
+          Next.js Dashboard
+        </span>
       </div>
     </nav>
   );
