@@ -172,8 +172,8 @@ export default function Dashboard({ initialAggregates, initialApiTotal }: Dashbo
   return (
     <div className="min-h-screen bg-zinc-50 font-sans dark:bg-black">
       <BackToPortfolio />
-      <header className="sticky top-0 z-40 bg-zinc-50 dark:bg-black border-b border-zinc-200 dark:border-zinc-800 px-5 py-4">
-        <div className="flex items-start justify-between gap-4">
+      <main className="w-full px-5 pt-14 pb-6">
+        <header className="mb-6 flex items-start justify-between gap-4">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
             <p className="text-sm text-gray-500">Aggregates, search, and order history.</p>
@@ -280,9 +280,7 @@ export default function Dashboard({ initialAggregates, initialApiTotal }: Dashbo
             )}
           </div>
           <ThemeToggle />
-        </div>
-      </header>
-      <main className="w-full px-5 py-6">
+        </header>
         <div className="flex flex-col gap-6 lg:flex-row">
           <FilterSidebar
             value={filters}
