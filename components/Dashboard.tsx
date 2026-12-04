@@ -1,15 +1,15 @@
-"use client";
+'use client';
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import Chart, { type RawAggregate } from "@/components/Chart";
-import SearchTable, { type SearchRow } from "@/components/SearchTable";
-import ThemeToggle from "@/components/ThemeToggle";
+import { useCallback, useEffect, useRef, useState } from 'react';
+import Chart, { type RawAggregate } from '@/components/Chart';
+import SearchTable, { type SearchRow } from '@/components/SearchTable';
+import ThemeToggle from '@/components/ThemeToggle';
 import FilterSidebar, {
   EMPTY_FILTERS,
   type OrderFilters,
   type RegionOption,
-} from "@/components/FilterSidebar";
-import BackToPortfolio from "@/components/BackToPortfolio";
+} from '@/components/FilterSidebar';
+import BackToPortfolio from '@/components/BackToPortfolio';
 
 const SLOW_WAKING_MS = 0;
 
@@ -20,7 +20,10 @@ function mergeRegions(prev: RegionOption[], incoming: RegionOption[]): RegionOpt
     if (!r?.code) continue;
     const existing = map.get(r.code);
     const name = r.name || existing?.name || r.code;
-    if (!existing || existing.name !== name) { map.set(r.code, { code: r.code, name }); changed = true; }
+    if (!existing || existing.name !== name) {
+      map.set(r.code, { code: r.code, name });
+      changed = true;
+    }
   }
   if (!changed) return prev;
   return [...map.values()].sort((a, b) => a.code.localeCompare(b.code));
@@ -35,7 +38,7 @@ export default function Dashboard({ initialAggregates, initialApiTotal }: Dashbo
   const [filters, setFilters] = useState<OrderFilters>(EMPTY_FILTERS);
   const [regionOptions, setRegionOptions] = useState<RegionOption[]>([]);
   const [datasetBounds, setDatasetBounds] = useState<{ from: string; to: string } | null>(null);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState('');
   const [backendRuntime, setBackendRuntime] = useState<string | null>(null);
   const [typesenseAvailable, setTypesenseAvailable] = useState<boolean | null>(null);
   const [searchMode, setSearchMode] = useState<string | null>(null);
@@ -43,40 +46,55 @@ export default function Dashboard({ initialAggregates, initialApiTotal }: Dashbo
   const [exactCount, setExactCount] = useState<number | null>(null);
 
   const [backendReady, setBackendReady] = useState(false);
-  const [wakeStatus, setWakeStatus] = useState<"waking" | "ready" | null>(null);
+  const [wakeStatus, setWakeStatus] = useState<'waking' | 'ready' | null>(null);
   const [wakeMs, setWakeMs] = useState(0);
   const wakeStart = useRef<number>(0);
   const wakeInterval = useRef<ReturnType<typeof setInterval> | null>(null);
   const slowTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dismissTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => { setChartTotal(null); setExactCount(null); }, [filters, searchQuery]);
+  useEffect(() => {
+    setChartTotal(null);
+    setExactCount(null);
+  }, [filters, searchQuery]);
 
   useEffect(() => {
     wakeStart.current = performance.now();
     slowTimer.current = setTimeout(() => {
-      setWakeStatus("waking");
+      setWakeStatus('waking');
       setWakeMs(0);
       wakeInterval.current = setInterval(() => {
         setWakeMs(Math.round(performance.now() - wakeStart.current));
       }, 100);
     }, SLOW_WAKING_MS);
 
-    fetch("/api/status")
+    fetch('/api/status')
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((d: { runtime: string; typesense: boolean; searchMode?: string }) => {
         setBackendRuntime(d.runtime);
         setTypesenseAvailable(d.typesense);
-        setSearchMode(d.searchMode ?? (d.typesense ? "typesense" : "postgres-ilike"));
-        if (slowTimer.current) { clearTimeout(slowTimer.current); slowTimer.current = null; }
-        if (wakeInterval.current) { clearInterval(wakeInterval.current); wakeInterval.current = null; }
-        setWakeStatus((s) => (s === "waking" ? "ready" : null));
+        setSearchMode(d.searchMode ?? (d.typesense ? 'typesense' : 'postgres-ilike'));
+        if (slowTimer.current) {
+          clearTimeout(slowTimer.current);
+          slowTimer.current = null;
+        }
+        if (wakeInterval.current) {
+          clearInterval(wakeInterval.current);
+          wakeInterval.current = null;
+        }
+        setWakeStatus((s) => (s === 'waking' ? 'ready' : null));
         dismissTimer.current = setTimeout(() => setWakeStatus(null), 2500);
         setBackendReady(true);
       })
       .catch(() => {
-        if (slowTimer.current) { clearTimeout(slowTimer.current); slowTimer.current = null; }
-        if (wakeInterval.current) { clearInterval(wakeInterval.current); wakeInterval.current = null; }
+        if (slowTimer.current) {
+          clearTimeout(slowTimer.current);
+          slowTimer.current = null;
+        }
+        if (wakeInterval.current) {
+          clearInterval(wakeInterval.current);
+          wakeInterval.current = null;
+        }
         setWakeStatus(null);
         setBackendReady(true);
       });
@@ -93,46 +111,52 @@ export default function Dashboard({ initialAggregates, initialApiTotal }: Dashbo
     const end = new Date(`${d.to}T00:00:00Z`);
     end.setUTCDate(end.getUTCDate() - 89);
     setFilters((f) =>
-      f.from || f.to ? f : { ...f, from: end.toISOString().slice(0, 10), to: d.to }
+      f.from || f.to ? f : { ...f, from: end.toISOString().slice(0, 10), to: d.to },
     );
   }, []);
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/dataset-bounds")
+    fetch('/api/dataset-bounds')
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((d: { from: string; to: string }) => {
         if (cancelled || !d.from || !d.to) return;
         applyBounds(d);
       })
       .catch(() => {});
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [applyBounds]);
 
   // Retry after backend wakes up if the initial fetch failed (cold-start path).
   useEffect(() => {
     if (!backendReady || datasetBounds) return;
     let cancelled = false;
-    fetch("/api/dataset-bounds")
+    fetch('/api/dataset-bounds')
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((d: { from: string; to: string }) => {
         if (cancelled || !d.from || !d.to) return;
         applyBounds(d);
       })
       .catch(() => {});
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [backendReady, datasetBounds, applyBounds]);
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/regions")
+    fetch('/api/regions')
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((data: RegionOption[]) => {
         if (cancelled || !Array.isArray(data)) return;
         setRegionOptions((prev) => mergeRegions(prev, data));
       })
       .catch(() => {});
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const handleRows = useCallback((rows: SearchRow[]) => {
@@ -148,27 +172,55 @@ export default function Dashboard({ initialAggregates, initialApiTotal }: Dashbo
   return (
     <div className="min-h-screen bg-zinc-50 font-sans dark:bg-black">
       <BackToPortfolio />
-      <main className="w-full px-5 py-8">
-        <header className="mb-6 flex items-start justify-between gap-4">
+      <header className="sticky top-0 z-40 bg-zinc-50 dark:bg-black border-b border-zinc-200 dark:border-zinc-800 px-5 py-4">
+        <div className="flex items-start justify-between gap-4">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
             <p className="text-sm text-gray-500">Aggregates, search, and order history.</p>
             <div className="flex items-center gap-2 mt-1">
               {backendRuntime && (
-                <span className="inline-block text-[11px] px-2 py-0.5 rounded-full font-medium"
-                  style={backendRuntime === "gke"
-                    ? { background:"rgba(16,185,129,0.10)", border:"1px solid rgba(16,185,129,0.25)", color:"#34d399" }
-                    : { background:"rgba(251,146,60,0.10)", border:"1px solid rgba(251,146,60,0.25)", color:"#fb923c" }}>
+                <span
+                  className="inline-block text-[11px] px-2 py-0.5 rounded-full font-medium"
+                  style={
+                    backendRuntime === 'gke'
+                      ? {
+                          background: 'rgba(16,185,129,0.10)',
+                          border: '1px solid rgba(16,185,129,0.25)',
+                          color: '#34d399',
+                        }
+                      : {
+                          background: 'rgba(251,146,60,0.10)',
+                          border: '1px solid rgba(251,146,60,0.25)',
+                          color: '#fb923c',
+                        }
+                  }
+                >
                   backend · {backendRuntime}
                 </span>
               )}
               {searchMode !== null && (
-                <span className="inline-block text-[11px] px-2 py-0.5 rounded-full font-medium"
-                  style={searchMode === "typesense"
-                    ? { background:"rgba(99,102,241,0.10)", border:"1px solid rgba(99,102,241,0.25)", color:"#818cf8" }
-                    : searchMode === "postgres-fts"
-                    ? { background:"rgba(16,185,129,0.10)", border:"1px solid rgba(16,185,129,0.25)", color:"#34d399" }
-                    : { background:"rgba(113,113,122,0.10)", border:"1px solid rgba(113,113,122,0.25)", color:"#a1a1aa" }}>
+                <span
+                  className="inline-block text-[11px] px-2 py-0.5 rounded-full font-medium"
+                  style={
+                    searchMode === 'typesense'
+                      ? {
+                          background: 'rgba(99,102,241,0.10)',
+                          border: '1px solid rgba(99,102,241,0.25)',
+                          color: '#818cf8',
+                        }
+                      : searchMode === 'postgres-fts'
+                        ? {
+                            background: 'rgba(16,185,129,0.10)',
+                            border: '1px solid rgba(16,185,129,0.25)',
+                            color: '#34d399',
+                          }
+                        : {
+                            background: 'rgba(113,113,122,0.10)',
+                            border: '1px solid rgba(113,113,122,0.25)',
+                            color: '#a1a1aa',
+                          }
+                  }
+                >
                   search · {searchMode}
                 </span>
               )}
@@ -178,21 +230,47 @@ export default function Dashboard({ initialAggregates, initialApiTotal }: Dashbo
             {wakeStatus && (
               <div
                 className="flex items-center gap-2 rounded-md px-3 py-1.5 text-sm"
-                style={wakeStatus === "waking"
-                  ? { background: "rgba(251,191,36,0.12)", border: "1px solid rgba(251,191,36,0.30)", color: "#fbbf24" }
-                  : { background: "rgba(34,197,94,0.12)", border: "1px solid rgba(34,197,94,0.30)", color: "#4ade80" }}
+                style={
+                  wakeStatus === 'waking'
+                    ? {
+                        background: 'rgba(251,191,36,0.12)',
+                        border: '1px solid rgba(251,191,36,0.30)',
+                        color: '#fbbf24',
+                      }
+                    : {
+                        background: 'rgba(34,197,94,0.12)',
+                        border: '1px solid rgba(34,197,94,0.30)',
+                        color: '#4ade80',
+                      }
+                }
               >
-                {wakeStatus === "waking" ? (
+                {wakeStatus === 'waking' ? (
                   <>
                     <svg className="h-4 w-4 shrink-0 animate-spin" viewBox="0 0 24 24" fill="none">
-                      <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" strokeDasharray="60" strokeDashoffset="20" />
+                      <circle
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        strokeWidth="3"
+                        strokeDasharray="60"
+                        strokeDashoffset="20"
+                      />
                     </svg>
                     Backend waking up from idle —
-                    <span className="ml-1 font-mono tabular-nums opacity-70">{(wakeMs / 1000).toFixed(1)}s</span>
+                    <span className="ml-1 font-mono tabular-nums opacity-70">
+                      {(wakeMs / 1000).toFixed(1)}s
+                    </span>
                   </>
                 ) : (
                   <>
-                    <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                    <svg
+                      className="h-4 w-4 shrink-0"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.5"
+                    >
                       <polyline points="20 6 9 17 4 12" />
                     </svg>
                     Backend ready
@@ -202,14 +280,21 @@ export default function Dashboard({ initialAggregates, initialApiTotal }: Dashbo
             )}
           </div>
           <ThemeToggle />
-        </header>
+        </div>
+      </header>
+      <main className="w-full px-5 py-6">
         <div className="flex flex-col gap-6 lg:flex-row">
-          <FilterSidebar value={filters} onChange={setFilters} regionOptions={regionOptions} datasetBounds={datasetBounds} />
+          <FilterSidebar
+            value={filters}
+            onChange={setFilters}
+            regionOptions={regionOptions}
+            datasetBounds={datasetBounds}
+          />
           <div className="min-w-0 flex-1 grid grid-cols-1 gap-6">
             <Chart
               filters={filters}
               searchQuery={searchQuery}
-              onRangeChange={(from, to) => setFilters(f => ({ ...f, from, to }))}
+              onRangeChange={(from, to) => setFilters((f) => ({ ...f, from, to }))}
               onTotalChange={setChartTotal}
               overrideTotal={exactCount}
               initialData={initialAggregates}
