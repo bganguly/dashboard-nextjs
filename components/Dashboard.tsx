@@ -226,11 +226,8 @@ export default function Dashboard({ initialAggregates, initialApiTotal }: Dashbo
         </div>
       )}
       <main className="w-full px-5 pt-14 pb-6">
-        <header className="mb-6 flex items-start gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
-            <p className="text-sm text-gray-500">Aggregates, search, and order history.</p>
-          </div>
+        <header className="mb-6">
+          <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
         </header>
         <div className="flex flex-col gap-6 lg:flex-row">
           <FilterSidebar
