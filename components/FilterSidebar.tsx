@@ -1,16 +1,16 @@
-"use client";
+'use client';
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import MultiSelectFilter, { cn, type ComboOption } from "./MultiSelectFilter";
+import { useEffect, useMemo, useRef, useState } from 'react';
+import MultiSelectFilter, { cn, type ComboOption } from './MultiSelectFilter';
 
 export const ORDER_STATUSES = [
-  "PENDING",
-  "CONFIRMED",
-  "PROCESSING",
-  "SHIPPED",
-  "DELIVERED",
-  "CANCELLED",
-  "REFUNDED",
+  'PENDING',
+  'CONFIRMED',
+  'PROCESSING',
+  'SHIPPED',
+  'DELIVERED',
+  'CANCELLED',
+  'REFUNDED',
 ] as const;
 
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
@@ -32,23 +32,20 @@ export interface OrderFilters {
 export const EMPTY_FILTERS: OrderFilters = {
   status: [],
   regionCodes: [],
-  from: "",
-  to: "",
-  totalMin: "",
-  totalMax: "",
+  from: '',
+  to: '',
+  totalMin: '',
+  totalMax: '',
 };
 
-export function appendFilterParams(
-  params: URLSearchParams,
-  f?: OrderFilters,
-): void {
+export function appendFilterParams(params: URLSearchParams, f?: OrderFilters): void {
   if (!f) return;
-  if (f.status.length) params.set("status", f.status.join(","));
-  if (f.regionCodes.length) params.set("regionCode", f.regionCodes.join(","));
-  if (f.from) params.set("from", f.from);
-  if (f.to) params.set("to", f.to);
-  if (f.totalMin) params.set("minTotal", f.totalMin);
-  if (f.totalMax) params.set("maxTotal", f.totalMax);
+  if (f.status.length) params.set('status', f.status.join(','));
+  if (f.regionCodes.length) params.set('regionCode', f.regionCodes.join(','));
+  if (f.from) params.set('from', f.from);
+  if (f.to) params.set('to', f.to);
+  if (f.totalMin) params.set('minTotal', f.totalMin);
+  if (f.totalMax) params.set('maxTotal', f.totalMax);
 }
 
 export function isEmptyFilters(f: OrderFilters): boolean {
@@ -90,8 +87,12 @@ export default function FilterSidebar({
   const [localMax, setLocalMax] = useState(value.totalMax);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => { setLocalMin(value.totalMin); }, [value.totalMin]);
-  useEffect(() => { setLocalMax(value.totalMax); }, [value.totalMax]);
+  useEffect(() => {
+    setLocalMin(value.totalMin);
+  }, [value.totalMin]);
+  useEffect(() => {
+    setLocalMax(value.totalMax);
+  }, [value.totalMax]);
 
   const commitTotal = (min: string, max: string) => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
@@ -101,10 +102,8 @@ export default function FilterSidebar({
   const toggleIn = (list: string[], item: string): string[] =>
     list.includes(item) ? list.filter((x) => x !== item) : [...list, item];
 
-  const toggleStatus = (s: string) =>
-    patch({ status: toggleIn(value.status, s) });
-  const toggleRegion = (c: string) =>
-    patch({ regionCodes: toggleIn(value.regionCodes, c) });
+  const toggleStatus = (s: string) => patch({ status: toggleIn(value.status, s) });
+  const toggleRegion = (c: string) => patch({ regionCodes: toggleIn(value.regionCodes, c) });
 
   const statusComboOptions: ComboOption[] = useMemo(
     () => ORDER_STATUSES.map((s) => ({ value: s, label: s })),
@@ -119,18 +118,18 @@ export default function FilterSidebar({
     ...(value.from || value.to
       ? [
           {
-            key: "date",
-            label: `${value.from || "…"} → ${value.to || "…"}`,
-            clear: () => patch({ from: "", to: "" }),
+            key: 'date',
+            label: `${value.from || '…'} → ${value.to || '…'}`,
+            clear: () => patch({ from: '', to: '' }),
           },
         ]
       : []),
     ...(value.totalMin || value.totalMax
       ? [
           {
-            key: "total",
-            label: `$${value.totalMin || "0"} – $${value.totalMax || "∞"}`,
-            clear: () => patch({ totalMin: "", totalMax: "" }),
+            key: 'total',
+            label: `$${value.totalMin || '0'} – $${value.totalMax || '∞'}`,
+            clear: () => patch({ totalMin: '', totalMax: '' }),
           },
         ]
       : []),
@@ -139,7 +138,7 @@ export default function FilterSidebar({
   const anyActive = !isEmptyFilters(value);
 
   const fieldCls =
-    "w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-sm text-gray-900 outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-gray-700 dark:bg-gray-950 dark:text-gray-100";
+    'w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-sm text-gray-900 outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-gray-700 dark:bg-gray-950 dark:text-gray-100';
 
   const body = (
     <div className="space-y-5">
@@ -206,9 +205,7 @@ export default function FilterSidebar({
             type="checkbox"
             disabled={!datasetBounds}
             checked={
-              !!datasetBounds &&
-              value.from === datasetBounds.from &&
-              value.to === datasetBounds.to
+              !!datasetBounds && value.from === datasetBounds.from && value.to === datasetBounds.to
             }
             onChange={(e) => {
               if (!datasetBounds) return;
@@ -255,7 +252,10 @@ export default function FilterSidebar({
             min={0}
             placeholder="Min"
             value={localMin}
-            onChange={(e) => { setLocalMin(e.target.value); commitTotal(e.target.value, localMax); }}
+            onChange={(e) => {
+              setLocalMin(e.target.value);
+              commitTotal(e.target.value, localMax);
+            }}
             className={fieldCls}
             aria-label="Minimum total"
           />
@@ -266,7 +266,10 @@ export default function FilterSidebar({
             min={0}
             placeholder="Max"
             value={localMax}
-            onChange={(e) => { setLocalMax(e.target.value); commitTotal(localMin, e.target.value); }}
+            onChange={(e) => {
+              setLocalMax(e.target.value);
+              commitTotal(localMin, e.target.value);
+            }}
             className={fieldCls}
             aria-label="Maximum total"
           />
@@ -286,9 +289,9 @@ export default function FilterSidebar({
       <button
         type="button"
         onClick={() => setMobileOpen(true)}
-        className="mb-4 inline-flex items-center gap-2 rounded-md border border-gray-300 px-3 py-1.5 text-sm lg:hidden dark:border-gray-700"
+        className="mb-4 inline-flex items-center gap-2 rounded-md border border-gray-300 px-3 py-1.5 text-sm text-gray-700 lg:hidden dark:border-gray-700 dark:text-gray-200"
       >
-        Filters{chipCount > 0 ? ` (${chipCount})` : ""}
+        Filters{chipCount > 0 ? ` (${chipCount})` : ''}
       </button>
 
       {mobileOpen && (
@@ -302,23 +305,21 @@ export default function FilterSidebar({
       <aside
         data-testid="filter-sidebar"
         className={cn(
-          "fixed inset-y-0 left-0 z-50 w-72 transform overflow-y-auto border-r border-gray-200 bg-white p-4 shadow-lg transition-transform dark:border-gray-800 dark:bg-gray-900",
-          mobileOpen ? "translate-x-0" : "-translate-x-full",
-          "lg:static lg:z-auto lg:translate-x-0 lg:rounded-lg lg:border lg:shadow-sm",
-          collapsed ? "lg:w-12" : "lg:w-64",
+          'fixed inset-y-0 left-0 z-50 w-72 transform overflow-y-auto border-r border-gray-200 bg-white p-4 shadow-lg transition-transform dark:border-gray-800 dark:bg-gray-900',
+          mobileOpen ? 'translate-x-0' : '-translate-x-full',
+          'lg:static lg:z-auto lg:translate-x-0 lg:rounded-lg lg:border lg:shadow-sm',
+          collapsed ? 'lg:w-12' : 'lg:w-64',
         )}
       >
         <header className="mb-4 flex items-center justify-between">
-          <h2 className={cn("text-base font-semibold", collapsed && "lg:hidden")}>
-            Filters
-          </h2>
+          <h2 className={cn('text-base font-semibold', collapsed && 'lg:hidden')}>Filters</h2>
           <button
             type="button"
             onClick={() => setCollapsed((c) => !c)}
-            aria-label={collapsed ? "Expand filters" : "Collapse filters"}
+            aria-label={collapsed ? 'Expand filters' : 'Collapse filters'}
             className="hidden rounded-md p-1 text-gray-500 hover:bg-gray-100 lg:block dark:hover:bg-gray-800"
           >
-            {collapsed ? "»" : "«"}
+            {collapsed ? '»' : '«'}
           </button>
           <button
             type="button"
@@ -330,7 +331,7 @@ export default function FilterSidebar({
           </button>
         </header>
 
-        <div className={cn(collapsed && "lg:hidden")}>{body}</div>
+        <div className={cn(collapsed && 'lg:hidden')}>{body}</div>
       </aside>
     </div>
   );

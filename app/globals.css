@@ -1,8 +1,18 @@
-@import "tailwindcss";
+@import 'tailwindcss';
+
+@custom-variant dark (&:is(.dark *));
+
+.dark {
+  color-scheme: dark;
+}
 
 @keyframes row-insert {
-  0%   { background-color: rgba(99, 102, 241, 0.18); }
-  100% { background-color: transparent; }
+  0% {
+    background-color: rgba(99, 102, 241, 0.18);
+  }
+  100% {
+    background-color: transparent;
+  }
 }
 
 .row-insert {
