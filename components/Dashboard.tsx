@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Chart, { type RawAggregate } from '@/components/Chart';
 import SearchTable, { type SearchRow } from '@/components/SearchTable';
-import ThemeToggle from '@/components/ThemeToggle';
 import FilterSidebar, {
   EMPTY_FILTERS,
   type OrderFilters,
@@ -172,66 +171,66 @@ export default function Dashboard({ initialAggregates, initialApiTotal }: Dashbo
   return (
     <div className="min-h-screen bg-zinc-50 font-sans dark:bg-black">
       <BackToPortfolio />
+      {wakeStatus && (
+        <div
+          className="mx-5 mt-3 flex items-center justify-center gap-2 rounded-md px-3 py-1.5 text-sm"
+          style={{
+            position: 'sticky',
+            top: '3.5rem',
+            zIndex: 30,
+            ...(wakeStatus === 'waking'
+              ? {
+                  background: 'rgba(251,191,36,0.12)',
+                  border: '1px solid rgba(251,191,36,0.30)',
+                  color: '#fbbf24',
+                }
+              : {
+                  background: 'rgba(34,197,94,0.12)',
+                  border: '1px solid rgba(34,197,94,0.30)',
+                  color: '#4ade80',
+                }),
+          }}
+        >
+          {wakeStatus === 'waking' ? (
+            <>
+              <svg className="h-4 w-4 shrink-0 animate-spin" viewBox="0 0 24 24" fill="none">
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  strokeWidth="3"
+                  strokeDasharray="60"
+                  strokeDashoffset="20"
+                />
+              </svg>
+              Backend waking up from idle —
+              <span className="ml-1 font-mono tabular-nums opacity-70">
+                {(wakeMs / 1000).toFixed(1)}s
+              </span>
+            </>
+          ) : (
+            <>
+              <svg
+                className="h-4 w-4 shrink-0"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+              >
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              Backend ready
+            </>
+          )}
+        </div>
+      )}
       <main className="w-full px-5 pt-14 pb-6">
-        <header className="mb-6 flex items-start justify-between gap-4">
+        <header className="mb-6 flex items-start gap-4">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
             <p className="text-sm text-gray-500">Aggregates, search, and order history.</p>
           </div>
-          <div className="flex flex-1 justify-center px-4">
-            {wakeStatus && (
-              <div
-                className="flex items-center gap-2 rounded-md px-3 py-1.5 text-sm"
-                style={
-                  wakeStatus === 'waking'
-                    ? {
-                        background: 'rgba(251,191,36,0.12)',
-                        border: '1px solid rgba(251,191,36,0.30)',
-                        color: '#fbbf24',
-                      }
-                    : {
-                        background: 'rgba(34,197,94,0.12)',
-                        border: '1px solid rgba(34,197,94,0.30)',
-                        color: '#4ade80',
-                      }
-                }
-              >
-                {wakeStatus === 'waking' ? (
-                  <>
-                    <svg className="h-4 w-4 shrink-0 animate-spin" viewBox="0 0 24 24" fill="none">
-                      <circle
-                        cx="12"
-                        cy="12"
-                        r="10"
-                        stroke="currentColor"
-                        strokeWidth="3"
-                        strokeDasharray="60"
-                        strokeDashoffset="20"
-                      />
-                    </svg>
-                    Backend waking up from idle —
-                    <span className="ml-1 font-mono tabular-nums opacity-70">
-                      {(wakeMs / 1000).toFixed(1)}s
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <svg
-                      className="h-4 w-4 shrink-0"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                    >
-                      <polyline points="20 6 9 17 4 12" />
-                    </svg>
-                    Backend ready
-                  </>
-                )}
-              </div>
-            )}
-          </div>
-          <ThemeToggle />
         </header>
         <div className="flex flex-col gap-6 lg:flex-row">
           <FilterSidebar

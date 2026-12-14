@@ -1,5 +1,7 @@
 'use client';
 
+import ThemeToggle from '@/components/ThemeToggle';
+
 export default function BackToPortfolio() {
   function handleBack(e: React.MouseEvent<HTMLAnchorElement>) {
     e.preventDefault();
@@ -61,7 +63,7 @@ export default function BackToPortfolio() {
           >
             <path d="M19 12H5M5 12l7-7M5 12l7 7" />
           </svg>
-          Portfolio
+          <span className="hidden sm:inline">Portfolio</span>
         </a>
         <span
           style={{
@@ -77,6 +79,9 @@ export default function BackToPortfolio() {
         >
           Next.js Dashboard
         </span>
+        <div style={{ marginLeft: 'auto' }}>
+          <ThemeToggle />
+        </div>
       </div>
     </nav>
   );
